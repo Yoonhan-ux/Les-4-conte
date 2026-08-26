@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Le Livre aux Quatre Contes</title>
+<link rel="icon" href="icon.png" type="image/png">
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="4 Contes">
+<meta name="theme-color" content="#1B1A2E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,500;1,600&family=Literata:ital,opsz,wght@0,18..144,400;0,18..144,500;1,18..144,400&family=Mrs+Saint+Delafield&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1B1A2E;
+    --ink-2: #26234A;
+    --parchment: #F3ECD9;
+    --gold: #C9A24B;
+    --gold-soft: #DCC17E;
+    --text-main: #2A2438;
+    --text-soft: #8f88ab;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--ink);
+    color: var(--parchment);
+    font-family: 'Literata', serif;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  .stars {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background-image:
+      radial-gradient(1.5px 1.5px at 20% 30%, rgba(255,255,255,.55), transparent),
+      radial-gradient(1.5px 1.5px at 70% 15%, rgba(255,255,255,.4), transparent),
+      radial-gradient(1px 1px at 40% 70%, rgba(255,255,255,.35), transparent),
+      radial-gradient(1.5px 1.5px at 85% 60%, rgba(255,255,255,.45), transparent),
+      radial-gradient(1px 1px at 55% 45%, rgba(255,255,255,.3), transparent),
+      radial-gradient(1px 1px at 10% 85%, rgba(255,255,255,.4), transparent);
+    opacity: .8;
+  }
+
+  /* ===== COUVERTURE ===== */
+  .cover {
+    position: relative;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 8vh 6vw 10vh;
+    z-index: 1;
+  }
+  .cover-frame {
+    border: 1px solid rgba(201,162,75,.45);
+    padding: 2.6rem 1.8rem;
+    position: relative;
+    max-width: 480px;
+  }
+  .cover-frame::before, .cover-frame::after {
+    content: '';
+    position: absolute;
+    width: 22px; height: 22px;
+    border: 1px solid var(--gold);
+    opacity: .8;
+  }
+  .cover-frame::before { top: -7px; left: -7px; border-right: none; border-bottom: none; }
+  .cover-frame::after { bottom: -7px; right: -7px; border-left: none; border-top: none; }
+  .cover-eyebrow {
+    font-family: 'Mrs Saint Delafield', cursive;
+    font-size: 1.5rem;
+    color: var(--gold-soft);
+    display: block;
+    margin-bottom: .4rem;
+  }
+  .cover h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 600;
+    font-style: italic;
+    font-size: clamp(2.3rem, 9vw, 3.4rem);
+    line-height: 1.08;
+    margin: 0 0 .9rem;
+    color: var(--parchment);
+    text-shadow: 0 0 30px rgba(201,162,75,.25);
+  }
+  .cover-sub {
+    font-size: .82rem;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--text-soft);
+    margin: 0 0 1.6rem;
+  }
+  .cover-divider {
+    width: 46px; height: 1px; background: var(--gold);
+    margin: 0 auto 1.6rem; opacity: .7;
+  }
+  .cover-teaser {
+    font-size: .98rem;
+    line-height: 1.7;
+    color: #cfc7e8;
+    font-style: italic;
+    max-width: 34ch;
+    margin: 0 auto;
+  }
+  .scroll-hint {
+    margin-top: 3rem;
+    font-size: .72rem;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: var(--gold-soft);
+    opacity: .75;
+    animation: float 2.6s ease-in-out infinite;
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); opacity: .5; }
+    50% { transform: translateY(6px); opacity: .9; }
+  }
+
+  /* ===== TABLE DES MATIERES ===== */
+  .toc {
+    position: relative; z-index: 1;
+    padding: 4rem 6vw 5rem;
+    max-width: 560px;
+    margin: 0 auto;
+  }
+  .toc-heading {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-weight: 600;
+    font-size: 1.5rem;
+    text-align: center;
+    color: var(--gold-soft);
+    margin: 0 0 2.2rem;
+  }
+  .toc-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem .4rem;
+    text-decoration: none;
+    color: var(--parchment);
+    border-bottom: 1px solid rgba(243,236,217,.12);
+    transition: padding-left .25s ease, background .25s ease;
+  }
+  .toc-item:last-child { border-bottom: none; }
+  .toc-item:hover, .toc-item:active {
+    padding-left: .9rem;
+    background: rgba(255,255,255,.03);
+  }
+  .toc-icon {
+    color: var(--accent);
+    width: 34px; height: 34px;
+    flex-shrink: 0;
+    opacity: .95;
+  }
+  .toc-icon svg { width: 100%; height: 100%; }
+  .toc-text { display: flex; flex-direction: column; }
+  .toc-label {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: .72rem;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: .15rem;
+  }
+  .toc-sub {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 1.25rem;
+    color: var(--parchment);
+  }
+
+  /* ===== PAGES / CHAPITRES ===== */
+  .page {
+    position: relative;
+    background: var(--parchment);
+    color: var(--text-main);
+    z-index: 1;
+    border-top: 1px solid rgba(0,0,0,.06);
+  }
+  .page::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; height: 5px;
+    background: var(--accent);
+    opacity: .85;
+  }
+  .page-inner {
+    max-width: 620px;
+    margin: 0 auto;
+    padding: 3.4rem 7vw 4rem;
+  }
+  .chapter-badge {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    color: var(--accent);
+    margin-bottom: .6rem;
+  }
+  .badge-icon { width: 30px; height: 30px; }
+  .badge-icon svg { width: 100%; height: 100%; }
+  .badge-label {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: .85rem;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+  .chapter-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-weight: 600;
+    font-size: clamp(1.7rem, 6vw, 2.3rem);
+    color: var(--text-main);
+    margin: 0 0 2rem;
+    line-height: 1.15;
+  }
+  .prose p {
+    font-size: 1.02rem;
+    line-height: 1.85;
+    margin: 0 0 1.25rem;
+    color: var(--text-main);
+  }
+  .prose p:first-of-type::first-letter {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-weight: 600;
+    font-size: 3.2rem;
+    line-height: .78;
+    float: left;
+    margin: .12em .12em 0 0;
+    color: var(--accent);
+  }
+  .prose em { color: var(--accent); font-style: italic; }
+  .prose p.fin {
+    text-align: center;
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 1.1rem;
+    letter-spacing: .08em;
+    color: var(--accent);
+    margin-top: 2rem;
+  }
+  .prose p.fin::first-letter { all: unset; }
+
+  /* ===== FOOTER ===== */
+  .book-footer {
+    position: relative; z-index: 1;
+    background: var(--ink-2);
+    text-align: center;
+    padding: 4rem 8vw 5rem;
+  }
+  .footer-flourish {
+    font-family: 'Mrs Saint Delafield', cursive;
+    font-size: 1.6rem;
+    color: var(--gold-soft);
+    margin: 0 0 1.2rem;
+  }
+  .footer-note {
+    font-size: .96rem;
+    line-height: 1.75;
+    color: #cfc7e8;
+    max-width: 40ch;
+    margin: 0 auto 2rem;
+    font-style: italic;
+  }
+  .back-top {
+    display: inline-block;
+    font-size: .72rem;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: var(--gold);
+    text-decoration: none;
+    border: 1px solid rgba(201,162,75,.5);
+    padding: .8rem 1.6rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="stars"></div>
+
+<section class="cover" id="top">
+  <div class="cover-frame">
+    <span class="cover-eyebrow">Fairy Tail</span>
+    <h1>Le Livre aux<br>Quatre Contes</h1>
+    <p class="cover-sub">Juvia Lockser &amp; toute la guilde</p>
+    <div class="cover-divider"></div>
+    <p class="cover-teaser">Un vieux livre offert par Levy, une lumière dorée, et quatre contes qui n'auraient jamais dû se mélanger ainsi.</p>
+  </div>
+  <div class="scroll-hint">Ouvrir le livre ↓</div>
+</section>
+
+<nav class="toc">
+  <h3 class="toc-heading">— Table des contes —</h3>
+  
+        <a class="toc-item" href="#prologue" style="--accent:#C9A24B">
+          <span class="toc-icon"><svg viewBox="0 0 60 60" class="chapter-icon"><path d="M30 14 C24 9 14 9 9 12 L9 46 C14 43 24 43 30 48 C36 43 46 43 51 46 L51 12 C46 9 36 9 30 14 Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><line x1="30" y1="14" x2="30" y2="48" stroke="currentColor" stroke-width="1.4"/></svg></span>
+          <span class="toc-text">
+            <span class="toc-label">Prologue</span>
+            <span class="toc-sub">Le livre s’ouvre...</span>
+          </span>
+        </a>
+        <a class="toc-item" href="#ch1" style="--accent:#C46B77">
+          <span class="toc-icon"><svg viewBox="0 0 60 60" class="chapter-icon"><line x1="12" y1="48" x2="42" y2="12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="42" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 48 C9 51 9 55 13 56 C17 57 20 53 17 50" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="30" cy="24" r="2" fill="currentColor"/></svg></span>
+          <span class="toc-text">
+            <span class="toc-label">I</span>
+            <span class="toc-sub">La Belle au Bois Dormant</span>
+          </span>
+        </a>
+        <a class="toc-item" href="#ch2" style="--accent:#6F8FAE">
+          <span class="toc-icon"><svg viewBox="0 0 60 60" class="chapter-icon"><path d="M10 40 C10 30 20 22 34 22 C44 22 50 28 50 34 C50 40 44 42 36 42 L14 42 C11 42 10 41 10 40 Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M34 22 C36 26 36 32 30 36" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></span>
+          <span class="toc-text">
+            <span class="toc-label">II</span>
+            <span class="toc-sub">Cendrillon</span>
+          </span>
+        </a>
+        <a class="toc-item" href="#ch3" style="--accent:#7A8F5C">
+          <span class="toc-icon"><svg viewBox="0 0 60 60" class="chapter-icon"><path d="M30 24 C22 18 12 22 12 34 C12 44 20 50 27 50 C29 50 31 49 30 47 C29 49 31 50 33 50 C40 50 48 44 48 34 C48 22 38 18 30 24 Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M30 24 C30 19 27 15 24 14" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M30 15 C33 12 37 12 38 15" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></span>
+          <span class="toc-text">
+            <span class="toc-label">III</span>
+            <span class="toc-sub">Blanche-Neige</span>
+          </span>
+        </a>
+        <a class="toc-item" href="#ch4" style="--accent:#8064A8">
+          <span class="toc-icon"><svg viewBox="0 0 60 60" class="chapter-icon"><circle cx="30" cy="32" r="18" fill="none" stroke="currentColor" stroke-width="1.6"/><line x1="30" y1="32" x2="30" y2="20" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><line x1="30" y1="32" x2="38" y2="36" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><line x1="24" y1="10" x2="30" y2="14" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><line x1="36" y1="10" x2="30" y2="14" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span>
+          <span class="toc-text">
+            <span class="toc-label">IV</span>
+            <span class="toc-sub">Alice au Pays des Merveilles</span>
+          </span>
+        </a>
+</nav>
+
+
+      <section class="page" id="prologue" style="--accent:#C9A24B">
+        <div class="page-inner">
+          
+        <div class="chapter-badge" style="--accent:#C9A24B">
+          <span class="badge-icon"><svg viewBox="0 0 60 60" class="chapter-icon"><path d="M30 14 C24 9 14 9 9 12 L9 46 C14 43 24 43 30 48 C36 43 46 43 51 46 L51 12 C46 9 36 9 30 14 Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><line x1="30" y1="14" x2="30" y2="48" stroke="currentColor" stroke-width="1.4"/></svg></span>
+        </div>
+        <h2 class="chapter-title">Prologue</h2>
+          <div class="prose">
+            <p>« Tiens, Juvia-san ! » Levy lui tendit un petit livre relié de cuir, la couverture usée, sans titre visible, juste une texture étrange, presque tiède sous les doigts. « Je l'ai trouvé à la bibliothèque de Fairy Hills, dans une section un peu... poussiéreuse. Regarde-le en rentrant, tu me diras ce que t'en penses ! »</p>
+<p>« Juvia le regardera ce soir, » promit-elle, glissant l'ouvrage dans son sac sans plus y penser.</p>
+<p>Elle n'aurait peut-être pas dû le prendre aussi à la légère.</p>
+<p>Ce soir-là, installée confortablement dans son lit, elle ouvrit le livre — et la dernière chose dont elle se souvint fut une lumière dorée jaillissant des pages, une sensation de chute, et le mot « chapitre premier » s'illuminant devant ses yeux juste avant que tout ne devienne blanc.</p>
+          </div>
+        </div>
+      </section>
+      <section class="page" id="ch1" style="--accent:#C46B77">
+        <div class="page-inner">
+          
+        <div class="chapter-badge" style="--accent:#C46B77">
+          <span class="badge-icon"><svg viewBox="0 0 60 60" class="chapter-icon"><line x1="12" y1="48" x2="42" y2="12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="42" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 48 C9 51 9 55 13 56 C17 57 20 53 17 50" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="30" cy="24" r="2" fill="currentColor"/></svg></span>
+          <span class="badge-label">I</span>
+        </div>
+        <h2 class="chapter-title">La Belle au Bois Dormant</h2>
+          <div class="prose">
+            <p>Juvia se réveilla dans une robe rose qui n'était définitivement pas la sienne, dans une chambre de tourelle qu'elle ne reconnaissait pas davantage, avec la certitude étrange et immédiate d'être quelqu'un d'autre — ou plutôt, d'être elle-même, mais à l'intérieur d'une histoire qui n'était pas la sienne.</p>
+<p>« Princesse Aurore ! » couina une petite créature — une fée, visiblement, arborant un air paniqué — en désignant la fenêtre. « Il est temps ! Le prince arrive ! »</p>
+<p>« Le prince ? » Juvia — Aurore — cligna des yeux, encore à moitié perdue, avant de se rappeler, comme par instinct emprunté, le déroulement de l'histoire qu'elle était censée vivre. « Oh non. Juvia se souvient de cette histoire. Ça finit avec une quenouille et cent ans de sommeil. »</p>
+<p>Elle tenta, avec un aplomb qu'elle ne se connaissait pas, d'éviter purement et simplement la fameuse quenouille — mais le destin, ou plutôt le scénario du conte, semblait décidé à suivre son cours coûte que coûte, et elle se piqua le doigt avec une facilité presque comique, comme si ses propres pieds avaient conspiré contre elle.</p>
+<p>Elle s'effondra dans un sommeil profond, et le dernier visage qu'elle vit avant de fermer les yeux fut celui d'une femme grande, élégante, aux cornes impressionnantes, qui ricanait depuis le seuil de la pièce.</p>
+<p>« Maléfique-san... » murmura-t-elle faiblement, reconnaissant sans grande surprise les traits caractéristiques de Minerva sous le costume. « Bien sûr que c'est vous. »</p>
+<p>« Dors bien, petite fleur. Ton prince est... occupé. »</p>
+<p>« Occupé » était un doux euphémisme.</p>
+<p>Le prince censé la réveiller — Natsu, évidemment, parce que le destin n'avait décidément aucun sens de la mesure — n'avait en réalité pas la moindre idée de ce qu'il fabriquait. Au lieu de traverser bravement la forêt d'épines pour rejoindre le château endormi, il s'était arrêté en chemin pour « tester si les ronces prenaient feu », avait effectivement mis le feu à un quart de la forêt, s'était perdu deux fois, avait défié un dragon qui gardait soi-disant un trésor (il n'y avait pas de trésor, seulement Happy qui volait devant en criant « ON EST PRESQUE ARRIVÉS ! » depuis maintenant six heures), et avait fini, contre toute attente, par atteindre le château complètement épuisé, débraillé, et absolument certain d'avoir accompli un exploit historique.</p>
+<p>« JE SUIS ARRIVÉ ! » hurla-t-il en défonçant littéralement la porte de la chambre. « OÙ EST LA PRINCESSE ?! »</p>
+<p>Le silence qui accueillit son entrée fracassante ne présageait rien de bon.</p>
+<p>Juvia — toujours profondément endormie sur son lit de tourelle — ne broncha pas d'un cil.</p>
+<p>« Euh, » dit Happy, se posant sur l'épaule de Natsu, « Natsu... tu es censé l'embrasser. »</p>
+<p>« ...c'est vrai ? »</p>
+<p>« C'est écrit là, sur le panneau, juste devant toi. En grosses lettres. »</p>
+<p>Natsu se pencha, plissa les yeux vers le panneau doré effectivement accroché au pied du lit — « EMBRASSEZ LA PRINCESSE POUR LA RÉVEILLER » —, se gratta la nuque, visiblement peu à l'aise avec le concept, puis, après un silence gêné suffisamment long pour qu'Happy pousse un soupir excédé, se pencha maladroitement vers Juvia... et lui donna un coup de poing amical sur l'épaule.</p>
+<p>« Réveille-toi, princesse ! »</p>
+<p>Rien ne se passa, évidemment.</p>
+<p>« C'est un BAISER, Natsu. Pas un coup de poing. »</p>
+<p>« Ah. » Il regarda de nouveau le panneau, puis Juvia, puis de nouveau le panneau, avec l'expression d'un homme confronté à un problème de mathématiques particulièrement complexe. « C'est bizarre, comme méthode. »</p>
+<p>« C'est le CONTE, Natsu. C'est comme ça que ça marche. »</p>
+<p>« Bah, essayons autre chose d'abord. »</p>
+<p>Ce qui suivit resta, dans les annales très officieuses de cette histoire parallèle, comme l'une des tentatives de réveil les plus créatives et les moins efficaces jamais enregistrées : Natsu essaya de la réveiller en criant très fort, en la secouant doucement puis moins doucement, en lui proposant un poisson grillé sous le nez (idée d'Happy), et même — dans un excès de désespoir touchant — en tentant de lui réchauffer les mains avec sa magie de feu, ce qui manqua de lui roussir la manche de sa robe.</p>
+<p>À aucun moment il ne songea sérieusement à l'embrasser, trop distrait par ses propres solutions alternatives pour seulement considérer la méthode la plus simple.</p>
+<p>Juvia finit par se réveiller d'elle-même, au bout de ce qui sembla être des heures narratives entières, ouvrant lentement les yeux sur un Natsu échevelé, en sueur, entouré de plumes de poisson grillé et d'un début d'incendie qu'Happy tentait tant bien que mal d'éteindre avec un rideau.</p>
+<p>« ...Juvia s'est réveillée toute seule, » constata-t-elle, mi-amusée mi-dépitée.</p>
+<p>« AH, TU ES RÉVEILLÉE ! » Natsu afficha un sourire triomphant, comme si sa présence seule avait suffi à accomplir la mission. « J'ai réussi ! »</p>
+<p>« Natsu-san n'a strictement rien fait. »</p>
+<p>« J'ai fait BEAUCOUP de choses ! Regarde le rideau ! »</p>
+<p>Juvia se contenta de secouer la tête, un sourire résigné aux lèvres, tandis qu'au loin, la lumière dorée du chapitre suivant commençait déjà à envahir les bords de sa vision.</p>
+          </div>
+        </div>
+      </section>
+      <section class="page" id="ch2" style="--accent:#6F8FAE">
+        <div class="page-inner">
+          
+        <div class="chapter-badge" style="--accent:#6F8FAE">
+          <span class="badge-icon"><svg viewBox="0 0 60 60" class="chapter-icon"><path d="M10 40 C10 30 20 22 34 22 C44 22 50 28 50 34 C50 40 44 42 36 42 L14 42 C11 42 10 41 10 40 Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M34 22 C36 26 36 32 30 36" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></span>
+          <span class="badge-label">II</span>
+        </div>
+        <h2 class="chapter-title">Cendrillon</h2>
+          <div class="prose">
+            <p>La transition se fit sans prévenir : un baiser volé, forcé, planté sans crier gare par un Natsu version conte totalement différente — surgi de nulle part avec un aplomb qu'il n'avait jamais eu dans le chapitre précédent — et Juvia se retrouva projetée, dans un tourbillon de lumière et de confusion, en robe de servante élimée, un balai à la main, dans une cuisine qu'elle reconnut, avec un temps de retard, comme celle d'un tout autre conte.</p>
+<p>« Encore une histoire, » soupira-t-elle, résignée, en observant sa nouvelle tenue. « Juvia comprend maintenant. Chaque baiser change de conte. »</p>
+<p>« CENDRILLON ! » La voix claqua depuis l'étage, sèche et cassante — celle de Yukino, méconnaissable dans le rôle glacial de la belle-mère, un personnage qu'elle habitait avec une conviction presque effrayante. « Le sol de la cuisine, maintenant ! »</p>
+<p>« Et n'oublie pas la lessive ! » ajouta une voix depuis le salon — Lisanna, dans le rôle d'une des demi-sœurs, pouffant de rire avec Lucy à ses côtés, toutes deux affublées de robes extravagantes et d'un rôle de Javotte et Anastasie qu'elles semblaient, visiblement, s'amuser énormément à interpréter.</p>
+<p>« Ne l'écoute pas trop, Juvia, » chuchota une voix bien plus douce depuis un coin de la pièce — Cana, étrangement transformée en une sorte de marraine-fée un peu trop portée sur la bouteille, une flasque à la main plutôt qu'une baguette magique. « J'ai une potion pour toi... enfin, un truc dans le genre. Ça devrait t'aider pour le bal. »</p>
+<p>« C'est de l'alcool, Cana-san. »</p>
+<p>« C'est de la MAGIE, Juvia. Fais-moi confiance. »</p>
+<p>Juvia, s'attelant tant bien que mal à ses corvées avec la docilité résignée du personnage qu'elle incarnait, sentit malgré tout poindre une certaine curiosité à l'approche du fameux bal — après tout, elle connaissait l'histoire, elle savait comment ça se terminait normalement : le prince la remarque, ils dansent, il tombe amoureux, il la cherche le lendemain grâce à la chaussure perdue, et tout finit par un mariage.</p>
+<p>Ça, c'était la théorie.</p>
+<p>Le bal, quand elle y arriva enfin — magnifiquement transformée grâce aux bons soins, très approximatifs, de Cana —, se révéla être un événement fastueux où Sting, prince du royaume pour l'occasion, se tenait effectivement sur son trône, Lector fidèlement posté à ses côtés dans le rôle d'un valet visiblement dépassé par les événements.</p>
+<p>Le problème, c'est que Sting ne la regarda absolument pas.</p>
+<p>Pas un regard. Pas un battement de cils. Il semblait bien plus captivé par la table de petits-fours dressée sur le côté que par l'arrivée théâtrale de Cendrillon en personne, pourtant censée être le clou du spectacle.</p>
+<p>« ...il ne m'a pas vue, » constata Juvia, un peu interloquée, en se postant bien en évidence au centre de la salle.</p>
+<p>Rien.</p>
+<p>Elle réessaya, se plaçant cette fois directement dans son champ de vision.</p>
+<p>Toujours rien. Sting, plongé dans une conversation animée avec Lector à propos — apparemment — de la meilleure façon de classer les petits-fours par ordre de préférence, ne semblait tout simplement pas avoir remarqué qu'une intrigue entière de conte de fées attendait patiemment son attention.</p>
+<p>« Il fait EXPRÈS, » grommela Juvia, une veine d'agacement grandissant. Elle tenta une révérence appuyée. Rien. Une pause dramatique au centre de la piste de danse. Rien. Elle fit même semblant de trébucher gracieusement, dans l'espoir qu'il vienne galamment la rattraper.</p>
+<p>Il ne vint pas. Elle se rattrapa toute seule, un peu vexée.</p>
+<p>« Sting-kun ! » finit-elle par appeler directement, abandonnant toute subtilité.</p>
+<p>« Hm ? » Il leva enfin les yeux, l'air à peine intéressé. « Tu veux un petit-four ? »</p>
+<p>« JUVIA VEUT DANSER, PAS MANGER ! »</p>
+<p>« Ah. » Il haussa les épaules, absolument pas impressionné par l'urgence de la situation, avant de se replonger dans sa conversation avec Lector sur les mérites comparés des macarons et des choux à la crème.</p>
+<p>Les douze coups de minuit commencèrent à retentir, et Sting, égal à lui-même, n'avait toujours pas daigné lui accorder la moindre once d'attention sérieuse — que ce fût par indifférence sincère ou, comme elle commençait sérieusement à le soupçonner, par un petit jeu délibéré destiné à la faire enrager.</p>
+<p>« Très bien, » siffla Juvia entre ses dents, sur le douzième coup, retirant sa chaussure de verre avec une détermination glaciale. « S'il ne regarde pas Juvia... »</p>
+<p>Elle la lui lança en plein visage, avec une précision redoutable, avant de tourner les talons et de s'enfuir dans un tourbillon de robe déchirée, laissant derrière elle un Sting complètement sonné, une marque rouge de chaussure de verre en plein front, et un Lector hurlant de rire au point d'en tomber de son perchoir.</p>
+<p>« ELLE T'A EU EN PLEIN DANS LE MILLE ! »</p>
+<p>« ...Elle m'a lancé une CHAUSSURE. »</p>
+<p>« C'est un début de conversation comme un autre ! »</p>
+<p>Le lendemain, exactement comme dans le conte original, le prince entreprit de retrouver la mystérieuse jeune femme à travers tout le royaume — sauf que là où l'histoire prévoyait une quête romantique et déterminée, Sting arpentait les rues avec une expression furieuse, la chaussure de verre serrée dans son poing, marmonnant des choses peu galantes entre ses dents.</p>
+<p>Et pourtant — pourtant, malgré son agacement bien réel — il ne manqua pas une seule maison, pas une seule rue, fouillant le royaume avec une énergie qui contredisait un peu trop clairement sa mauvaise humeur affichée pour n'être que de la colère pure.</p>
+<p>Quand il la retrouva enfin, agenouillé devant elle pour lui essayer la chaussure avec une brusquerie qui n'avait rien de princier, il ne prononça pas un mot — pas un seul — mais son regard, planté dans celui de Juvia, trahissait un mélange confus d'agacement sincère et d'une curiosité qu'il ne parvenait manifestement pas à cacher davantage.</p>
+<p>« Alors ? » demanda-t-elle, un sourcil levé, presque provocante. « Sting-kun n'a rien à dire ? »</p>
+<p>Il ouvrit la bouche, la referma, rouvrit encore, visiblement incapable de trouver quoi répondre à une jeune femme qui venait officiellement de le marquer au visage avec une chaussure — puis, juste avant que la lumière dorée du chapitre suivant n'engloutisse la scène, il finit par marmonner, du bout des lèvres :</p>
+<p>« ...La prochaine fois, vise moins bien. »</p>
+          </div>
+        </div>
+      </section>
+      <section class="page" id="ch3" style="--accent:#7A8F5C">
+        <div class="page-inner">
+          
+        <div class="chapter-badge" style="--accent:#7A8F5C">
+          <span class="badge-icon"><svg viewBox="0 0 60 60" class="chapter-icon"><path d="M30 24 C22 18 12 22 12 34 C12 44 20 50 27 50 C29 50 31 49 30 47 C29 49 31 50 33 50 C40 50 48 44 48 34 C48 22 38 18 30 24 Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M30 24 C30 19 27 15 24 14" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M30 15 C33 12 37 12 38 15" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></span>
+          <span class="badge-label">III</span>
+        </div>
+        <h2 class="chapter-title">Blanche-Neige</h2>
+          <div class="prose">
+            <p>Elle se réveilla — au sens propre, cette fois — allongée dans une forêt dense, vêtue d'une robe jaune et bleue désormais familière dans l'imaginaire collectif, entourée de sept petites silhouettes qui l'observaient avec une inquiétude touchante.</p>
+<p>« Elle respire ! » couina Lector, visiblement soulagé.</p>
+<p>« Aye ! Elle respire ! » répéta Happy en écho, avant d'ajouter, un peu perdu : « Attends, pourquoi je répète ce que dit Lector ? »</p>
+<p>« Fro pense que... c'est parce que c'est un conte. Fro suit juste le scénario ! »</p>
+<p>Carla, dans le rôle du nain manifestement le plus raisonnable du groupe, soupira profondément en observant les cinq autres — Lector, Happy, Frosh, et Lily, ce dernier ayant hérité, avec un flegme remarquable, du rôle du chef des nains malgré son évidente absence d'enthousiasme pour le costume qu'on lui avait imposé.</p>
+<p>« Nous devons la ramener à la maison, » annonça Lily avec toute la gravité requise. « Blanche-Neige a besoin de repos. »</p>
+<p>« Juvia va bien, » les rassura-t-elle en se relevant, un peu étourdie mais globalement indemne, avant de reconnaître, dans un coin de la clairière, une silhouette élégante qui l'observait depuis l'ombre d'un arbre avec un sourire qui n'annonçait rien de bon. « ...Mirajane-san. En méchante reine. Bien sûr. »</p>
+<p>« Miroir, mon beau miroir... » chantonna Mirajane, presque avec délectation, avant de disparaître dans un nuage de fumée théâtral, laissant derrière elle un rire suraigu qui résonna encore quelques secondes dans toute la forêt.</p>
+<p>L'histoire suivit son cours habituel, dans les grandes lignes : les sept petites créatures l'accueillirent dans leur chaumière, elle s'occupa du ménage — habitude qu'elle commençait sérieusement à trouver récurrente, d'un conte à l'autre — et Rogue, dans le rôle du prince cette fois, apparut bien plus tôt que prévu par le scénario original, déterminé à la sauver dès la première tentative d'empoisonnement de la méchante reine.</p>
+<p>Le problème survint lorsque Juvia, comme le voulait l'histoire, croqua dans la fameuse pomme empoisonnée et s'effondra dans un sommeil profond aux allures de mort, laissant les sept petites créatures — et Rogue, fraîchement arrivé — face à un dilemme dont la solution, en théorie, était pourtant d'une simplicité biblique.</p>
+<p>« Il faut l'embrasser, » suggéra timidement Frosh.</p>
+<p>« Non, » répondit fermement Rogue, croisant les bras avec une détermination presque comique. « Il doit y avoir une meilleure solution. Plus... digne. »</p>
+<p>« C'est littéralement l'unique solution du conte, Rogue, » soupira Lily, déjà résigné à l'entêtement de son partenaire.</p>
+<p>Mais Rogue, avec un sérieux que rien ne semblait pouvoir ébranler, entreprit malgré tout d'explorer toutes les alternatives possibles et imaginables avant d'en arriver à cette extrémité. Il tenta d'abord une potion improvisée à base d'herbes locales — sans le moindre effet, si ce n'est une odeur particulièrement désagréable qui envahit toute la chaumière. Il essaya ensuite de la secouer délicatement, méthode empruntée sans grand succès au chapitre précédent d'un tout autre conte. Il alla même jusqu'à demander à Happy et Lector de « voler autour d'elle en battant des ailes très fort », dans l'espoir vague que le courant d'air suffirait — ce qui eut pour seul résultat de renverser un vase.</p>
+<p>« Rogue, » finit par intervenir Lily, la patience visiblement à bout, « ça fait DEUX HEURES. »</p>
+<p>« Je cherche une solution respectueuse. »</p>
+<p>« Le baiser EST respectueux, dans ce contexte précis. C'est littéralement écrit sur le panneau, là, juste au-dessus de toi. »</p>
+<p>Rogue leva les yeux vers le panneau doré — « UN BAISER D'AMOUR VÉRITABLE LA RÉVEILLERA » — fixé bien en évidence au-dessus du lit de fortune où reposait Juvia, et poussa un soupir résigné, presque vaincu par l'absurdité de sa propre obstination.</p>
+<p>« Très bien. Mais je le fais parce que c'est logique. Pas parce que — »</p>
+<p>Il n'eut pas le temps de terminer sa phrase : Frosh, débordant d'une impatience touchante après deux heures de tentatives infructueuses, lui donna une petite poussée dans le dos au moment précis où il se penchait vers Juvia, le propulsant maladroitement en avant — et le baiser, initialement prévu comme un geste solennel et réfléchi, se transforma en collision totalement accidentelle qui n'en resta pas moins parfaitement efficace.</p>
+<p>Juvia rouvrit les yeux dans la seconde, face à un Rogue rouge écarlate, statufié de saisissement, entouré de cinq petites créatures hilares.</p>
+<p>« ...ça a marché, » constata-t-il, la voix légèrement étranglée.</p>
+<p>« Fro est un HÉROS ! » claironna Frosh, tout fier de sa contribution décisive.</p>
+<p>« Rogue-san a mis deux heures à embrasser Juvia, » fit-elle remarquer, un sourire amusé aux lèvres, en se redressant sur le lit.</p>
+<p>« C'était une décision réfléchie. »</p>
+<p>« C'était Frosh-san qui a poussé. »</p>
+<p>« ...C'était une décision réfléchie <em>accélérée</em>. »</p>
+<p>Le rire cristallin de Juvia résonna dans toute la chaumière, bientôt rejoint par celui des cinq petites créatures et, un peu plus timidement, par un demi-sourire que Rogue tenta — sans grand succès — de dissimuler derrière sa main, tandis qu'au loin, la lumière dorée du prochain chapitre commençait déjà à scintiller à la lisière de la forêt.</p>
+          </div>
+        </div>
+      </section>
+      <section class="page" id="ch4" style="--accent:#8064A8">
+        <div class="page-inner">
+          
+        <div class="chapter-badge" style="--accent:#8064A8">
+          <span class="badge-icon"><svg viewBox="0 0 60 60" class="chapter-icon"><circle cx="30" cy="32" r="18" fill="none" stroke="currentColor" stroke-width="1.6"/><line x1="30" y1="32" x2="30" y2="20" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><line x1="30" y1="32" x2="38" y2="36" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><line x1="24" y1="10" x2="30" y2="14" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><line x1="36" y1="10" x2="30" y2="14" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span>
+          <span class="badge-label">IV</span>
+        </div>
+        <h2 class="chapter-title">Alice au Pays des Merveilles</h2>
+          <div class="prose">
+            <p>Cette fois, il n'y eut pas de baiser pour marquer la transition — juste une chute. Une longue, interminable chute dans un tunnel tapissé d'horloges, de fauteuils suspendus et de théières volantes, au bout de laquelle Juvia atterrit en douceur, presque trop en douceur, dans une robe bleue à tablier blanc qui ne lui laissait aucun doute sur le conte qui l'attendait.</p>
+<p>« Oh non, » gémit-elle en se relevant, époussetant sa robe. « Pas celui-là. N'importe lequel sauf celui-là. »</p>
+<p>« En retard, en retard, JE SUIS EN RETARD ! »</p>
+<p>Une silhouette fila devant elle dans un éclair de fourrure grise et de montre à gousset, courant avec une panique qu'elle trouva étrangement... familière.</p>
+<p>« ...Midnight-san ? »</p>
+<p>Le Lapin Blanc s'arrêta net, se retourna, la fixa avec des yeux endormis qui contrastaient comiquement avec sa course effrénée d'un instant plus tôt. « Ah. Alice. On m'a dit que tu arriverais. Franchement, tout ça est épuisant. Je vais faire une sieste. »</p>
+<p>« Tu es censé être PRESSÉ. »</p>
+<p>« Je suis pressé de faire une sieste. » Et sur ces mots, il disparut derrière un buisson, ne laissant qu'un léger ronflement en guise d'explication.</p>
+<p>Juvia soupira, sentant déjà poindre le début d'une migraine qui, elle le devinait, n'allait faire que s'aggraver au fil du chapitre.</p>
+<p>Elle ne se trompait pas.</p>
+<p>Elle croisa d'abord un chat au sourire bien trop large, perché avec une élégance décontractée sur une branche, qui se matérialisa et se dématérialisa par petits bouts avec un plaisir presque théâtral.</p>
+<p>« Léon-san ? »</p>
+<p>« Je préfère "Chat de Chester", mais tu peux garder ton prénom si ça te rassure. » Il n'apparut d'abord que son sourire, flottant seul dans les airs pendant un moment un peu trop long pour être confortable, avant que le reste de son corps ne le rejoigne avec un mouvement paresseux. « Tu cherches ton chemin ? Tout dépend d'où tu veux aller. »</p>
+<p>« Juvia veut juste rentrer chez elle. »</p>
+<p>« Alors ça n'a aucune espèce d'importance quel chemin tu prends. » Il eut un petit rire satisfait de lui-même, ravi de sa propre logique circulaire, avant de se volatiliser en morceaux — d'abord la queue, puis les pattes, puis, en dernier, ce sourire beaucoup trop content de lui qui persista encore un bon moment dans les airs, seul.</p>
+<p>Elle continua sa route, traversant un champ de fleurs qui — elle l'aurait parié — n'avait rien d'accueillant : Evergreen, Lucy et Levy, transformées en marguerites géantes aux pétales soyeux, l'accueillirent avec un chœur de commentaires acides sur sa tenue, sa coiffure, et « franchement, cette robe, qui a choisi ce bleu, c'est d'un commun ».</p>
+<p>« Juvia n'a pas choisi sa robe, » protesta-t-elle, un peu piquée au vif malgré elle.</p>
+<p>« Ça se voit, » répondit la fleur-Evergreen avec un dédain parfaitement maîtrisé, tandis que les fleurs-Lucy et Levy pouffaient de concert, agitant leurs pétales dans un mouvement qui ressemblait fâcheusement à un fou rire collectif.</p>
+<p>Elle s'échappa du parterre de fleurs aussi vite que ses jambes le lui permirent, pour tomber, quelques instants plus tard, sur un champignon géant duquel s'élevait une épaisse fumée odorante, et sur lequel trônait, avec un flegme presque insultant d'ennui, une chenille bleue à l'allure indiscutablement familière.</p>
+<p>« Qui... es... tu ? » articula lentement Laxus, chaque mot ponctué d'une bouffée de fumée, sans même se donner la peine d'ouvrir complètement les yeux.</p>
+<p>« Juvia est Alice, Laxus-san le sait très bien. »</p>
+<p>« Je sais tout, » répondit-il, magnanime, avant d'ajouter, avec un soupçon d'agacement : « Ce rôle est ridicule. Je suis censé rester assis sur un champignon toute la journée. »</p>
+<p>« C'est plutôt reposant, non ? »</p>
+<p>« C'est d'un ennui MORTEL. » Il souffla un nouvel anneau de fumée, visiblement plus préoccupé par sa propre insatisfaction professionnelle que par le déroulement du conte lui-même. « Va donc voir le Chapelier. Il a besoin de compagnie, apparemment. Sa fête ne s'arrête jamais. »</p>
+<p>La fête en question se révéla être, sans grande surprise, tout aussi chaotique que prévu : une table interminable dressée en pleine forêt, une théière fumante à chaque place, et Gray — le Chapelier Fou en personne, chapeau de travers, veste à moitié boutonnée de travers elle aussi — présidant l'ensemble avec un enthousiasme débordant qui contrastait étrangement avec son flegme habituel.</p>
+<p>« UNE PLACE POUR ALICE ! » hurla-t-il en la voyant approcher, avant de balayer d'un geste large la moitié de la vaisselle déjà présente sur la table.</p>
+<p>À côté de lui, un lièvre agité tournait en rond sans discontinuer — Natsu, en Lièvre de Mars, secondé par Happy dans le rôle du loir somnolent qui passait le plus clair de son temps à s'endormir dans une théière, ne se réveillant que pour marmonner des « aye... » à moitié conscients.</p>
+<p>« C'est l'heure du thé PERPÉTUEL ! » claironna Gray, servant une tasse débordante à Juvia avant même qu'elle ait pu s'asseoir. « Il est TOUJOURS l'heure du thé ici ! »</p>
+<p>« Pourquoi ? » demanda-t-elle, un peu dépassée par l'ambiance.</p>
+<p>« PARCE QUE ! » répondit Natsu, comme si cela constituait une explication amplement suffisante, avant de renverser trois théières d'un coup en gesticulant.</p>
+<p>« PARCE QUE ! » répéta Happy en écho, à moitié endormi, avant de retomber dans sa théière sans autre forme de commentaire.</p>
+<p>Juvia commençait sérieusement à sentir sa patience s'effriter — et, plus inquiétant encore, sa capacité à distinguer le rêve de la simple absurdité pure — lorsqu'une trompette retentit au loin, annonçant, dans un vacarme de tambours et de cris, l'arrivée du cortège royal.</p>
+<p>Des cartes à jouer marchaient en formation impeccable — enfin, presque impeccable, Wendy, Sherria et Roméo, affublés de costumes de cartes bien trop grands pour eux, trébuchaient régulièrement les uns sur les autres, s'excusant à chaque collision avec une politesse touchante qui n'avait clairement pas sa place dans une armée royale censée être terrifiante.</p>
+<p>« Pardon, Roméo-kun ! »</p>
+<p>« Non, non, c'est ma faute, Wendy-san ! »</p>
+<p>« ATTENTION DEVANT ! » ajouta Sherria, une seconde trop tard, provoquant une nouvelle collision en chaîne.</p>
+<p>Derrière eux, dans une robe et une couronne parfaitement assorties à sa réputation, Erza avançait avec une prestance royale terrifiante, Jellal — le Roi, visage impassible et clairement résigné à jouer les seconds rôles depuis le début du conte — traînant docilement quelques pas derrière elle.</p>
+<p>« OÙ EST LE FRAISIER ?! » hurla soudain la Reine-Erza, sa voix résonnant dans toute la clairière, faisant taire instantanément le brouhaha de la fête. « ON M'AVAIT PROMIS UN FRAISIER POUR CETTE RÉCEPTION ! »</p>
+<p>Un silence de mort tomba sur l'assemblée. Même Gray, pourtant en pleine effervescence l'instant d'avant, se figea, sa théière suspendue en l'air.</p>
+<p>« Il... il n'y a pas de fraisier prévu au menu, Votre Majesté, » risqua timidement un garde-carte, visiblement conscient du danger mortel que représentait cette réponse.</p>
+<p>« PAS DE FRAISIER ?! » Le rugissement d'Erza fit trembler les feuilles des arbres alentour. « QU'ON LEUR COUPE LA TÊTE ! À TOUS ! IMMÉDIATEMENT ! »</p>
+<p>« Erza, ma chérie, peut-être devrions-nous — » tenta Jellal, d'une voix mesurée, mais elle ne l'écoutait déjà plus, brandissant une hache d'exécution qui semblait avoir surgi de nulle part avec une facilité alarmante.</p>
+<p>« JUVIA N'A RIEN À VOIR AVEC LE FRAISIER ! » protesta-t-elle, reculant précipitamment tandis que la Reine fondait droit sur elle, hache levée, une expression d'une fureur si totale qu'elle en devenait presque comique — presque, si la hache n'avait pas été aussi réelle, aussi tranchante, aussi terriblement proche de son cou.</p>
+<p>« PERSONNE N'A DE FRAISIER ! » hurla Erza, la lame s'abattant dans un sifflement métallique qui glaça instantanément le sang de Juvia.</p>
+<p>---</p>
+<p>Elle se réveilla en sursaut, le cœur battant à tout rompre, dans son propre lit, sa propre chambre, sa propre couette entortillée autour de ses jambes — et surtout, surtout, sa tête toujours fermement attachée à ses épaules.</p>
+<p>« ...un rêve, » haleta-t-elle, une main sur la poitrine, le souffle court. « Ce n'était qu'un rêve. »</p>
+<p>Le livre, encore ouvert sur ses genoux, semblait la narguer de sa couverture de cuir tranquillement refermée, comme si de rien n'était, comme s'il n'avait pas passé les dernières heures à la traîner de conte en conte à travers quatre univers différents.</p>
+<p>« JUVIA N'EN VEUT PLUS, » déclara-t-elle fermement à voix haute, avant d'attraper l'ouvrage à deux mains et de le lancer, sans la moindre hésitation, droit par la fenêtre ouverte de sa chambre.</p>
+<p>Le livre décrivit un arc parfait dans la nuit étoilée de Magnolia — et atterrit, avec une précision toute cinématographique, en plein sur la tête de Natsu, qui passait justement par là, en pleine rue, en train d'expliquer bruyamment à Happy pourquoi il était absolument certain d'avoir déjà rêvé, une fois, d'être un lièvre.</p>
+<p>« AÏE ! C'EST QUOI CE — »</p>
+<p>Il n'eut pas le temps de terminer sa phrase : la lumière dorée jaillit à son tour des pages tombées à ses pieds, l'enveloppant lui aussi dans un tourbillon scintillant, tandis qu'Happy, resté prudemment en retrait, observait la scène avec une expression mêlant stupeur et un début d'hilarité mal contenue.</p>
+<p>Quelque part au loin, on entendit distinctement la voix étouffée de Natsu hurler : « C'EST QUOI CE TRUC ROSE — ATTENDS, POURQUOI JE PORTE UNE ROBE — »</p>
+<p>Et à sa fenêtre, Juvia, encore un peu tremblante mais désormais franchement amusée par le tour que prenaient les événements, referma tranquillement ses rideaux avec un petit sourire satisfait.</p>
+<p>« Ça, » murmura-t-elle pour elle-même, « c'est ce qu'on appelle une justice poétique. »</p>
+<p class="fin">Fin.</p>
+          </div>
+        </div>
+      </section>
+
+<footer class="book-footer">
+  <p class="footer-flourish">Fin du livre</p>
+  <p class="footer-note">Et voilà pour les quatre contes ! Une chute parfaite avec Natsu qui hérite du livre maudit à son tour 😭🤣 Dis-moi si tu veux une suite centrée sur les mésaventures de Natsu dans le livre, ou si on referme ce chapitre-là pour de bon !</p>
+  <a class="back-top" href="#top">Revenir à la couverture</a>
+</footer>
+
+</body>
+</html>
